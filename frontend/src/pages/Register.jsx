@@ -1,0 +1,15 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { getErrorMessage } from '../lib/api'
+import Logo from '../components/Logo'
+import Icon from '../components/Icon'
+import { AuthShell } from './Login'
+
+export default function Register() {
+  const { register } = useAuth(); const navigate = useNavigate()
+  const [fullName,setFullName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [confirm,setConfirm]=useState(''); const [showPassword,setShowPassword]=useState(false); const [showConfirm,setShowConfirm]=useState(false)
+  const [agree,setAgree]=useState(false); const [error,setError]=useState(''); const [loading,setLoading]=useState(false)
+  async function handleSubmit(e){e.preventDefault();setError('');if(password!==confirm){setError('Passwords do not match.');return}if(!agree){setError('Please agree to the Terms & Conditions.');return}setLoading(true);try{await register(fullName,email,password);navigate('/onboarding')}catch(err){setError(getErrorMessage(err,'Could not create your account.'))}finally{setLoading(false)}}
+  return <AuthShell><div className="auth-brand"><Logo size={38}/></div><h1>Create Your Account</h1><p className="auth-sub">Start your wellness journey today.</p>{error&&<div className="error-banner">{error}</div>}<form onSubmit={handleSubmit}><div className="field"><label>Full Name</label><input required value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Enter your full name"/></div><div className="field"><label>Email</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="Enter your email"/></div><div className="field"><label>Password</label><div className="password-field"><input type={showPassword?'text':'password'} required minLength={6} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Create a password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}><Icon name="eye" size={17}/></button></div></div><div className="field"><label>Confirm Password</label><div className="password-field"><input type={showConfirm?'text':'password'} required minLength={6} value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirm your password"/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(v=>!v)} aria-label={showConfirm?'Hide password':'Show password'}><Icon name="eye" size={17}/></button></div></div><label className="check terms"><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/><span>I agree to the Terms & Conditions</span></label><button className="btn btn-primary btn-block auth-submit" disabled={loading}>{loading?'Creating account...':'Sign up'}</button></form><p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p></AuthShell>
+}
